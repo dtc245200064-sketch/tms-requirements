@@ -1,0 +1,21 @@
+name: Check Requirement Traceability
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+
+jobs:
+  check-issue-link:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check if PR references an issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prBody = context.payload.pull_request.body || '';
+            const issueRegex = /#\d+|Fixes #\d+|Closes #\d+|Resolves #\d+/i;
+            if (!issueRegex.test(prBody)) {
+              core.setFailed('PR này chưa liên kết với bất kỳ Issue nào! Vui lòng thêm #<số-issue> (vd: Closes #2) vào mô tả PR để đảm bảo Traceability.');
+            } else {
+              console.log('Traceability hợp lệ: PR đã liên kết với Issue.');
+            }
